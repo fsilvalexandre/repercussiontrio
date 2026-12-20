@@ -2,6 +2,16 @@
 // EVENTOS PARTILHADOS
 // =========================================================
 
+// Data de um evento; se a data não está confirmada ("2027-05"), usa o fim do mês
+function dataEvento(evento) {
+    if (evento.dateTBC) {
+        const [y, m] = evento.date.split('-').map(Number);
+        return new Date(y, m, 0);
+    }
+
+    return new Date(`${evento.date}T00:00:00`);
+}
+
 // Carrega eventos do JSON
 async function carregarEventos() {
     try {
@@ -30,7 +40,10 @@ async function getNextConcert() {
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
+    // Eventos sem data confirmada não aparecem no cartão flutuante
     const proximos = eventos.filter(evento => {
+        if (evento.dateTBC) return false;
+
         const data = new Date(`${evento.date}T00:00:00`);
         return data >= hoje;
     });

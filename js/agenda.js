@@ -34,8 +34,7 @@ async function organizarEventos() {
 
     eventos.forEach(evento => {
 
-        const data = new Date(evento.date);
-        data.setHours(0, 0, 0, 0);
+        const data = dataEvento(evento);
 
         // Suporte para eventos antigos sem tradução
         const month = obterTexto(evento.month, idioma);
@@ -51,13 +50,13 @@ async function organizarEventos() {
             <div class="timeline-content">
 
                 <div class="event-date-badge">
-                    <span class="day">${evento.day}</span>
+                    <span class="day">${evento.dateTBC ? '–' : evento.day}</span>
                     <span class="month">${month}</span>
                 </div>
 
                 <h3 class="event-title">${title}</h3>
 
-                <p class="event-time">${evento.time}</p>
+                <p class="event-time">${evento.dateTBC ? (idioma === 'pt' ? 'Data a confirmar' : 'Date TBC') : (evento.time || '')}</p>
 
                 <p class="event-location">${location}</p>
 
