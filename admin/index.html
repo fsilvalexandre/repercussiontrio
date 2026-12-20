@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Agenda</title>
+<style>
+:root{--bg:#f5f5f3;--card:#fff;--ink:#1c1c1c;--muted:#777;--line:#e3e3df;--danger:#b3261e;--tbc:#c77700;--ok:#2e7d32}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:1.5rem 1rem 5rem}
+h1{font-size:1.3rem;font-weight:400;margin:0 0 1.2rem}
+h2{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2rem 0 .6rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem;margin-bottom:1rem}
+.card h2{margin:0 0 1rem;font-size:1rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:.72rem;font-weight:600;padding:.15rem .6rem;border-radius:99px;background:#eee;color:var(--muted)}
+.pill.ok{background:#e4f3e5;color:var(--ok)}
+label{display:block;font-size:.8rem;font-weight:600;margin:.9rem 0 0}
+label small,.col-head small{font-weight:400;color:var(--muted)}
+input,textarea{width:100%;margin-top:.3rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.toggle{display:flex;align-items:center;margin:0 0 .4rem;padding:.7rem;background:var(--bg);border-radius:8px;font-weight:400}
+.toggle input{width:auto;margin:0 .6rem 0 0}
+.row,.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+.col-head{font-size:.75rem;font-weight:600;color:var(--muted);margin-top:1.2rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+.actions{display:flex;gap:.6rem;margin-top:1.4rem}
+.btn{padding:.6rem 1.2rem;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:#fff;color:var(--danger);border-color:var(--line)}
+.btn.small{padding:.35rem .8rem;font-size:.8rem}
+.ev{display:flex;gap:1rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin-bottom:.6rem}
+.ev.past{opacity:.6}
+.badge{min-width:52px;text-align:center;line-height:1.1}
+.badge b{display:block;font-size:1.4rem;font-weight:600}
+.badge span{font-size:.75rem;text-transform:uppercase;color:var(--muted)}
+.info{flex:1;min-width:0}
+.info .t{font-weight:600}
+.info .m{font-size:.82rem;color:var(--muted)}
+.tbc{font-size:.7rem;font-weight:600;color:var(--tbc);background:#fff3e0;padding:.1rem .5rem;border-radius:99px;margin-left:.4rem}
+.acts{display:flex;gap:.4rem}
+.empty{color:var(--muted)}
+#toast{position:fixed;bottom:1.2rem;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:10px;transition:.2s;max-width:90%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--danger)}
+@media(max-width:600px){.row,.cols{grid-template-columns:1fr}.ev{flex-wrap:wrap}.acts{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RePercussion Trio · Agenda admin</h1>
+
+  <details class="card" id="conn" open>
+    <summary>Login <span id="status" class="pill">Locked</span></summary>
+    <form id="unlock">
+      <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+      <div class="actions"><button class="btn">Unlock</button></div>
+    </form>
+  </details>
+
+  <details class="card" id="setup" hidden open>
+    <summary>First-time setup</summary>
+    <label>GitHub token<input id="setupToken" type="password" placeholder="github_pat_..."></label>
+    <label>Choose a password <small>(long passphrase, 12+ characters)</small><input id="setupPw" type="password"></label>
+    <div class="actions"><button type="button" class="btn" id="setupBtn">Generate</button></div>
+    <label>Result <small>(copy this into <code>ENC</code> in the code)</small><textarea id="setupOut" rows="4" readonly></textarea></label>
+  </details>
+
+  <div class="card" id="formCard" hidden>
+    <h2 id="formTitle">Add concert</h2>
+    <form id="f">
+      <label class="toggle"><input type="checkbox" name="tbc" id="tbc">
+        Date not confirmed yet&nbsp;<small>(only the month will be shown)</small></label>
+
+      <div class="row">
+        <label id="dateWrap">Date<input type="date" name="date" id="date" required></label>
+        <label id="monthWrap" hidden>Month<input type="month" name="month" id="month" placeholder="YYYY-MM"></label>
+        <label>Time <small>(optional)</small><input type="time" name="time"></label>
+      </div>
+
+      <div class="cols">
+        <div>
+          <div class="col-head">Português (PT)</div>
+          <label>Title<input name="title_pt" required></label>
+          <label>Location<input name="location_pt" required></label>
+          <label>Description<textarea name="description_pt" rows="4"></textarea></label>
+        </div>
+        <div>
+          <div class="col-head">English (EN) <small>· blank = same as PT</small></div>
+          <label>Title<input name="title_en"></label>
+          <label>Location<input name="location_en"></label>
+          <label>Description<textarea name="description_en" rows="4"></textarea></label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="save">Save</button>
+        <button type="button" class="btn ghost" id="cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="list"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const API = 'https://api.github.com/repos/fsilvalexandre/repercussiontrio/contents/data/eventos.json';
+const M = {
+  pt: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
+  en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hdr = () => ({ Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json' });
+const sortList = () => list.sort((a, b) => b.date.localeCompare(a.date));
+
+// =========================================================
+// LOGIN: password unlocks the encrypted GitHub token
+// =========================================================
+const ENC = 'enEuim+MOkavi50OvIDBze0el+ORstjK7c+wfd+ap/JWBZ88Sgy4HWwK2YGCv1p/2axvqfPZZM8aJoic0CPIXPK9yyy/jbWClGnIt/auZAcQr7RE5VIW0d7/KeqXFFxsCH/w8fpqN2cNgZX90Vo13B5N1OWRd6in1X0t6r8s00uhQoKHZeFzSXs=';   // paste the generated text here (see "First-time setup")
+let TOKEN = sessionStorage.getItem('gh') || '';
+localStorage.removeItem('gh');   // clears the old plain-text token
+
+const b64 = b => btoa(String.fromCharCode(...b));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptToken(token, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv }, await deriveKey(pw, salt), new TextEncoder().encode(token)));
+  return b64(new Uint8Array([...salt, ...iv, ...ct]));
+}
+async function decryptToken(blob, pw) {
+  const d = unb64(blob);
+  const pt = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: d.slice(16, 28) }, await deriveKey(pw, d.slice(0, 16)), d.slice(28));
+  return new TextDecoder().decode(pt);
+}
+
+if (!ENC) { $('setup').hidden = false; $('unlock').hidden = true; }
+
+$('setupBtn').onclick = async () => {
+  if ($('setupPw').value.length < 12) return toast('Use a longer password (12+ characters).', true);
+  if (!$('setupToken').value.trim()) return toast('Paste your GitHub token first.', true);
+  $('setupOut').value = await encryptToken($('setupToken').value.trim(), $('setupPw').value);
+};
+
+$('unlock').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    TOKEN = await decryptToken(ENC, $('pw').value);
+  } catch { return toast('Wrong password.', true); }
+  sessionStorage.setItem('gh', TOKEN);
+  $('pw').value = '';
+  await load();
+};
+
+// =========================================================
+// UI HELPERS
+// =========================================================
+function toast(msg, bad) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.className = '', 4500);
+}
+function setStatus(ok) {
+  $('status').textContent = ok ? 'Unlocked' : 'Locked';
+  $('status').className = 'pill' + (ok ? ' ok' : '');
+  $('formCard').hidden = !ok;
+  if (ok) $('conn').open = false;
+}
+
+// =========================================================
+// EVENTS
+// =========================================================
+let list = [], sha = null, editing = null;
+
+async function load() {
+  const r = await fetch(API, { headers: hdr(), cache: 'no-store' });
+  if (!r.ok) {
+    setStatus(false);
+    sessionStorage.removeItem('gh');
+    TOKEN = '';
+    return toast('Could not load events (error ' + r.status + '). The token may have expired.', true);
+  }
+  const cur = await r.json();
+  sha = cur.sha;
+  const bytes = Uint8Array.from(atob(cur.content.replace(/\n/g, '')), c => c.charCodeAt(0));
+  list = JSON.parse(new TextDecoder().decode(bytes));
+  sortList();
+  setStatus(true);
+  render();
+}
+
+async function save(message) {
+  sortList();
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(list, null, 4))));
+  const r = await fetch(API, {
+    method: 'PUT', headers: hdr(),
+    body: JSON.stringify({ message, content, sha })
+  });
+  if (!r.ok) {
+    toast(r.status === 409 || r.status === 422
+      ? 'The file changed on GitHub, so the list was reloaded. Please try again.'
+      : 'Could not save (error ' + r.status + ').', true);
+    await load();
+    return false;
+  }
+  sha = (await r.json()).content.sha;
+  render();
+  toast('Saved. It will be live in 1–2 minutes.');
+  return true;
+}
+
+function render() {
+  const today = new Date().toISOString().slice(0, 10);
+  const isUp = e => e.dateTBC ? e.date >= today.slice(0, 7) : e.date >= today;
+  const pairs = list.map((e, i) => [e, i]);
+
+  const card = ([e, i], past) => `
+    <div class="ev ${past ? 'past' : ''}">
+      <div class="badge"><b>${e.dateTBC ? '–' : esc(e.day)}</b><span>${esc(e.month && e.month.en)} ${esc(e.date.slice(0, 4))}</span></div>
+      <div class="info">
+        <div class="t">${esc(e.title && e.title.pt)}${e.dateTBC ? '<span class="tbc">Date TBC</span>' : ''}</div>
+        <div class="m">${esc(e.location && e.location.pt)}${e.time ? ' · ' + esc(e.time) : ''}</div>
+      </div>
+      <div class="acts">
+        <button class="btn ghost small" data-edit="${i}">Edit</button>
+        <button class="btn danger small" data-del="${i}">Delete</button>
+      </div>
+    </div>`;
+
+  const block = (title, items, past) =>
+    items.length ? `<h2>${title} (${items.length})</h2>` + items.map(p => card(p, past)).join('') : '';
+
+  const up = pairs.filter(([e]) => isUp(e)).reverse();
+  const past = pairs.filter(([e]) => !isUp(e));
+  $('list').innerHTML = block('Upcoming', up, false) + block('Past', past, true)
+    || '<p class="empty">No events yet.</p>';
+}
+
+function toggleTBC() {
+  const t = $('tbc').checked;
+  $('dateWrap').hidden = t;
+  $('monthWrap').hidden = !t;
+  $('date').required = !t;
+  $('month').required = t;
+}
+$('tbc').onchange = toggleTBC;
+
+function resetForm() {
+  editing = null;
+  $('f').reset();
+  toggleTBC();
+  $('formTitle').textContent = 'Add concert';
+  $('cancel').hidden = true;
+}
+$('cancel').onclick = resetForm;
+
+function startEdit(i) {
+  const ev = list[i], f = $('f');
+  f.reset();
+  editing = i;
+  f.tbc.checked = !!ev.dateTBC;
+  toggleTBC();
+  (ev.dateTBC ? f.month : f.date).value = ev.date;
+  f.time.value = ev.time || '';
+  ['title', 'location', 'description'].forEach(k => {
+    f[k + '_pt'].value = (ev[k] && ev[k].pt) || '';
+    f[k + '_en'].value = (ev[k] && ev[k].en) || '';
+  });
+  $('formTitle').textContent = 'Edit concert';
+  $('cancel').hidden = false;
+  $('formCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('list').onclick = async e => {
+  if (e.target.dataset.edit !== undefined) startEdit(+e.target.dataset.edit);
+  if (e.target.dataset.del !== undefined) {
+    const i = +e.target.dataset.del;
+    if (!confirm(`Delete "${list[i].title.pt}"?`)) return;
+    const [gone] = list.splice(i, 1);
+    if (await save('Remove concert: ' + gone.title.en)) resetForm();
+  }
+};
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  const tbc = !!d.tbc;
+  const date = tbc ? d.month : d.date;
+  const [, mm, day] = date.split('-');
+  const pair = k => ({ pt: d[k + '_pt'], en: d[k + '_en'] || d[k + '_pt'] });
+
+  const evento = {
+    day: tbc ? '' : day,
+    month: { pt: M.pt[mm - 1], en: M.en[mm - 1] },
+    title: pair('title'),
+    time: d.time || '',
+    location: pair('location'),
+    description: pair('description'),
+    date
+  };
+  if (tbc) evento.dateTBC = true;
+
+  if (editing === null) list.push(evento); else list[editing] = evento;
+  if (await save((editing === null ? 'Add' : 'Edit') + ' concert: ' + evento.title.en)) resetForm();
+};
+
+// Já desbloqueado nesta sessão? Carrega logo.
+if (TOKEN && ENC) load();
+</script>
+</body>
+</html>
