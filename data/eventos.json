@@ -1,26 +1,5 @@
 [
     {
-        "day": "30",
-        "month": {
-            "pt": "Dez",
-            "en": "Dec"
-        },
-        "title": {
-            "pt": "olá",
-            "en": "oláen"
-        },
-        "time": "12:30",
-        "location": {
-            "pt": "porto",
-            "en": "opo"
-        },
-        "description": {
-            "pt": "1243",
-            "en": "321"
-        },
-        "date": "2026-12-30"
-    },
-    {
         "day": "04",
         "month": {
             "pt": "Set",
